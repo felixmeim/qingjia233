@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qingjia-cache-v20';
+﻿const CACHE_NAME = 'qingjia-cache-v25';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -6,8 +6,10 @@ const CORE_ASSETS = [
   './assets/tailwind.css',
   './script.js',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
+  './icon-192-v6.png',
+  './icon-512-v6.png',
+  './icon-maskable-512-v6.png',
+  './apple-touch-icon-v6.png',
   './avatar.png',
   './stamp.png',
   './timeline.png',
@@ -79,3 +81,4 @@ self.addEventListener('fetch', event => {
     })
   );
 });
+

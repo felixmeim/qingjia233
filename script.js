@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 请假管理系统 —— 五屏结构
  *
  *   工作台(#/workbench) → 掌上校园(#/campus) → 申请记录(#/records)
@@ -20,14 +20,14 @@
     var MAX_RECORDS = 100;
     var STATUS_TEXT = '审核通过';               // 所有生成记录一律审核通过
 
-    var PAGES = ['workbench', 'campus', 'records', 'form', 'shot', 'food-home', 'food', 'food-orders', 'food-order-detail', 'food-messages', 'food-chat', 'food-ai', 'food-address', 'food-shop', 'food-item', 'splash', 'leave-loading'];
+    var PAGES = ['workbench', 'campus', 'records', 'form', 'shot', 'food-home', 'food', 'food-orders', 'food-order-detail', 'food-messages', 'food-chat', 'food-ai', 'food-address', 'food-shop', 'food-item', 'splash', 'leave-loading', 'wx-me', 'wx-home', 'wx-msg', 'wx-chat', 'wx-doc', 'wx-contacts', 'campus-profile', 'wx-msg-edit'];
     var DEPTH = { workbench: 0, campus: 1, records: 2, form: 3, shot: 3,
-        'food-home': 1, food: 1, 'food-orders': 2, 'food-order-detail': 3, 'food-messages': 2, 'food-chat': 3, 'food-ai': 1, 'food-address': 2, 'food-shop': 2, 'food-item': 3, splash: 0, 'leave-loading': 2 };
-    var FALLBACK = { campus: 'workbench', records: 'campus', form: 'records', shot: 'records', workbench: null,
+        'food-home': 1, food: 1, 'food-orders': 2, 'food-order-detail': 3, 'food-messages': 2, 'food-chat': 3, 'food-ai': 1, 'food-address': 2, 'food-shop': 2, 'food-item': 3, splash: 0, 'leave-loading': 2, 'wx-me': 0, 'wx-home': 0, 'wx-msg': 0, 'wx-chat': 1, 'wx-doc': 0, 'wx-contacts': 0, 'campus-profile': 2, 'wx-msg-edit': 1 };
+    var FALLBACK = { campus: 'wx-home', records: 'campus', form: 'records', shot: 'records', workbench: null,
         food: 'workbench', 'food-orders': 'food', 'food-order-detail': 'food-orders',
         'food-messages': 'food-home', 'food-chat': 'food-messages', 'food-ai': 'food-home',
         'food-home': null, 'food-address': 'food-home',
-        'food-shop': 'food-home', 'food-item': 'food-shop', splash: null, 'leave-loading': 'campus' };
+        'food-shop': 'food-home', 'food-item': 'food-shop', splash: null, 'leave-loading': 'campus', 'wx-me': null, 'wx-home': 'wx-me', 'wx-msg': 'wx-me', 'wx-chat': 'wx-msg', 'wx-doc': 'wx-me', 'wx-contacts': 'wx-me', 'campus-profile': 'campus', 'wx-msg-edit': 'wx-msg' };
 
     /* ============ 记录存储（localStorage，失败时内存兜底） ============ */
     var store = {
@@ -97,6 +97,11 @@
         return !!p && p.indexOf('food') === 0;
     }
 
+    // 企微内部页面（wx-* / campus-profile / campus）之间切换：直接闪现，不做滑动动画
+    function isWxScreen(p) {
+        return !!p && (p.indexOf('wx-') === 0 || p === 'campus' || p === 'campus-profile');
+    }
+
     // 外卖内部跳转：直接硬切，不要过渡动画
     function showFoodScreenInstant(page) {
         var next = screens[page];
@@ -159,6 +164,10 @@
         var prev = screens[currentPage];
         if (isFoodScreen(page) && isFoodScreen(currentPage) && next && prev && next !== prev) {
             showFoodScreenInstant(page);
+            return;
+        }
+        if (isWxScreen(page) && isWxScreen(currentPage) && next && prev && next !== prev) {
+            showInstant(page);
             return;
         }
         if (!next) {
@@ -275,6 +284,14 @@
         if (page === 'workbench') {
             return '#/workbench';
         }
+        if (page === 'wx-me') { return '#/wx-me'; }
+        if (page === 'wx-home') { return '#/wx-home'; }
+        if (page === 'wx-msg') { return '#/wx-msg'; }
+        if (page === 'wx-doc') { return '#/wx-doc'; }
+        if (page === 'wx-contacts') { return '#/wx-contacts'; }
+        if (page === 'wx-chat') { return '#/wx-chat/' + encodeURIComponent((foodState.wxChat && foodState.wxChat.id) || ''); }
+        if (page === 'wx-msg-edit') { return '#/wx-msg-edit/' + encodeURIComponent(foodState.wxEditId || ''); }
+        if (page === 'campus-profile') { return '#/campus-profile'; }
         if (page === 'campus') {
             return '#/campus';
         }
@@ -319,6 +336,14 @@
 
     function parseHash() {
         var h = (location.hash || '').replace(/^#\/?/, '');
+        if (h === 'wx-msg' || h === 'wx-msg/') { return { page: 'wx-msg', id: null }; }
+        if (h === 'wx-home' || h === 'wx-home/') { return { page: 'wx-home', id: null }; }
+        if (h === 'wx-me' || h === 'wx-me/') { return { page: 'wx-me', id: null }; }
+        if (h === 'wx-doc' || h === 'wx-doc/') { return { page: 'wx-doc', id: null }; }
+        if (h === 'wx-contacts' || h === 'wx-contacts/') { return { page: 'wx-contacts', id: null }; }
+        if (h === 'campus-profile' || h === 'campus-profile/') { return { page: 'campus-profile', id: null }; }
+        if (h.indexOf('wx-chat') === 0) { return { page: 'wx-chat', id: decodeURIComponent(h.split('/')[1] || '') }; }
+        if (h.indexOf('wx-msg-edit') === 0) { return { page: 'wx-msg-edit', id: decodeURIComponent(h.split('/')[1] || '') }; }
         if (h.indexOf('campus') === 0) {
             return { page: 'campus', id: null };
         }
@@ -374,6 +399,10 @@
 
     function go(page, id) {
         id = id || null;
+        if (isWecomPage(page)) {
+            wxNavigate(page, id);
+            return;
+        }
         var d = DEPTH[page] !== undefined ? DEPTH[page] : depthOf(history.state) + 1;
         history.pushState({ qj: 1, page: page, id: id, d: d }, '', hashOf(page, id));
         render(page, id, 'forward');
@@ -396,6 +425,120 @@
         }
     }
 
+    /* ============ 企微内部导航：层级返回 + 返回不退出 ============
+     *  - 进入企微后：history 变成 [当前页, 守卫页] 两条同文档记录；
+     *    任何返回（物理返回键 / 浏览器返回 / 头部返回按钮）都只会走内部层级，
+     *    绝对不会回到外卖界面或退出到桌面。
+     *  - 层级栈 wxStack：底部 tab 之间平级（互相切换重置为单层）；
+     *    子页面（聊天 / 个人信息 / 掌上校园 / 请假记录 / 填写 / 截图）入栈。
+     *  - 返回规则：子页 → 上一级；根 tab → 「我」；「我」页再返回 → 原地不动。
+     */
+    var WX_TABS = { 'wx-me': 1, 'wx-msg': 1, 'wx-doc': 1, 'wx-contacts': 1, 'wx-home': 1 };
+    var WX_PAGES = { 'wx-me': 1, 'wx-msg': 1, 'wx-doc': 1, 'wx-contacts': 1, 'wx-home': 1,
+        'wx-chat': 1, 'wx-msg-edit': 1, 'campus-profile': 1, 'campus': 1,
+        'records': 1, 'form': 1, 'shot': 1, 'leave-loading': 1 };
+    var WX_PARENT = {
+        'wx-chat': 'wx-msg', 'wx-msg-edit': 'wx-msg',
+        'campus-profile': 'wx-me',
+        'campus': 'wx-home',
+        'records': 'campus', 'form': 'records', 'shot': 'records'
+    };
+    var WX_HOME = 'wx-msg';
+    var wxStack = [];
+    var wxLastPopAt = 0;
+
+    function isWecomPage(p) {
+        return !!(p && WX_PAGES[p]);
+    }
+    function wxGuardState(page, id) {
+        return { qj: 1, page: page || WX_HOME, id: id || null, wx: 1, wxGuard: 1 };
+    }
+    function wxPageState(page, id) {
+        return { qj: 1, page: page, id: id || null, wx: 1 };
+    }
+    // 由页面推出它所在的层级链（如 records → [wx-home, campus, records]）
+    function buildWxStack(page) {
+        if (WX_TABS[page]) { return [page]; }
+        var chain = [page];
+        var cur = page;
+        var guard = 0;
+        while (WX_PARENT[cur] && !WX_TABS[cur] && guard < 10) {
+            cur = WX_PARENT[cur];
+            chain.unshift(cur);
+            guard++;
+        }
+        return chain;
+    }
+
+    /* 进入企微（密码通过 / 员工通道 / 打开站点）：底层铺 6 条守卫（消息首页），用于兜底返回不退出 */
+    function wxEnter(page) {
+        page = page || WX_HOME;
+        wxStack = [page];
+        history.replaceState(wxGuardState(page, null), '', hashOf(page, null));
+        for (var gi = 0; gi < 5; gi++) {
+            history.pushState(wxGuardState(page, null), '', hashOf(page, null));
+        }
+        render(page, null, 'none');
+        showInstant(page);
+    }
+
+    /* 企微内部跳转：
+     *  - 底部 tab：replaceState 覆盖当前条目并重置层级（返回时由守卫兜底回消息首页）
+     *  - 子页面（聊天/个人信息/掌上校园/请假记录/填写/截图）：pushState 压入一条真实历史条目，
+     *    这样系统返回/浏览器返回天然回到上一页，不再依赖 popstate 里手工补历史
+     */
+    function wxNavigate(page, id) {
+        id = id || null;
+        if (!wxStack.length) { wxStack = [WX_HOME]; }
+        if (WX_TABS[page]) {
+            wxStack = [page];
+            history.replaceState(wxPageState(page, id), '', hashOf(page, id));
+            render(page, id, 'none');
+            showInstant(page);
+            return;
+        }
+        if (page === 'shot' && wxStack[wxStack.length - 1] === 'form') {
+            wxStack[wxStack.length - 1] = 'shot';        // 生成截图：把「填写」这一条替换成「截图」
+            history.replaceState(wxPageState(page, id), '', hashOf(page, id));
+        } else {
+            wxStack.push(page);
+            history.pushState(wxPageState(page, id), '', hashOf(page, id));
+        }
+        render(page, id, 'none');
+        showInstant(page);
+    }
+
+    /* 返回：
+     *  - 页面内返回按钮 → 直接让浏览器回退一条历史（由 popstate 统一处理）
+     *  - 系统返回/浏览器返回（popstate）→ 按落点历史条目的 state 渲染；落到守卫层则留在消息首页并补守卫
+     */
+    function wxBack(fromPop, e) {
+        if (!fromPop) {
+            if (wxStack.length > 1 || currentPage !== WX_HOME) {
+                history.back();
+            }
+            return;
+        }
+        var st = (e && e.state) || null;
+        if (st && st.wxGuard) {
+            wxStack = [WX_HOME];
+            history.replaceState(wxGuardState(WX_HOME, null), '', hashOf(WX_HOME, null));
+            render(WX_HOME, null, 'none');
+            showInstant(WX_HOME);
+            history.pushState(wxGuardState(WX_HOME, null), '', hashOf(WX_HOME, null));
+            return;
+        }
+        var target = (st && st.page && isWecomPage(st.page)) ? st.page : WX_HOME;
+        var id = (st && st.id) || null;
+        if (target === 'wx-chat' && id) {
+            foodState.wxChatId = id;
+            foodState.wxChat = null;
+        }
+        wxStack = buildWxStack(target);
+        render(target, id, 'none');
+        showInstant(target);
+    }
+
     function render(page, id, dir) {
         if (page === 'shot') {
             var rec = store.get(id);
@@ -412,6 +555,22 @@
             renderCampus();
         } else if (page === 'workbench') {
             renderWorkbench();
+        } else if (page === 'wx-me') {
+            renderWxMe();
+        } else if (page === 'wx-home') {
+            renderWxHome();
+        } else if (page === 'wx-msg') {
+            renderWxMsg();
+        } else if (page === 'wx-chat') {
+            renderWxChat();
+        } else if (page === 'wx-doc') {
+            renderWxSimple('文档', '暂无文档');
+        } else if (page === 'wx-contacts') {
+            renderWxContacts();
+        } else if (page === 'campus-profile') {
+            renderCampusProfile();
+        } else if (page === 'wx-msg-edit') {
+            renderWxMsgEdit();
         } else if (page === 'food-home') {
             renderFoodHome();
         } else if (page === 'food-address') {
@@ -560,6 +719,7 @@
 
     function renderLeaveLoading() {
         var el = $('screen-leave-loading');
+        el.classList.remove('leave-loading--campus');
         el.innerHTML =
             '<header class="ll-nav">' +
                 '<div class="ll-nav__left">' +
@@ -587,11 +747,46 @@
     }
 
     function runLeaveLoadingThen(next) {
+        if (!wxStack.length) { wxStack = [WX_HOME]; }
+        wxStack.push(next);
+        history.pushState(wxPageState(next, null), '', hashOf(next, null));
         renderLeaveLoading();
         showInstant('leave-loading');
         clearTimeout(leaveLoadingTimer);
         leaveLoadingTimer = setTimeout(function () {
-            history.pushState({ qj: 1, page: next, id: null, d: DEPTH[next] }, '', hashOf(next, null));
+            if (currentPage !== 'leave-loading') { return; }
+            render(next, null, 'none');
+            showInstant(next);
+        }, 1500);
+    }
+
+    /* 点工作台「掌上校园」后的过场：黑底 + 标题「掌上校园」+ 蓝线从左到右填满 1.5s，再进掌上校园 */
+    function renderCampusLoading() {
+        var el = $('screen-leave-loading');
+        if (!el) { return; }
+        el.classList.add('leave-loading--campus');
+        el.style.background = '#000';
+        el.innerHTML =
+            '<header class="cl-nav">' +
+                '<span class="cl-nav__btn">' +
+                    '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>' +
+                '</span>' +
+                '<h1 class="cl-nav__title">掌上校园</h1>' +
+                '<span class="cl-nav__btn cl-nav__btn--more">' +
+                    '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>' +
+                '</span>' +
+            '</header>' +
+            '<div class="cl-progress"><i></i></div>';
+    }
+    function runCampusLoadingThen(next) {
+        if (!wxStack.length) { wxStack = [WX_HOME]; }
+        wxStack.push(next);
+        history.pushState(wxPageState(next, null), '', hashOf(next, null));
+        renderCampusLoading();
+        showInstant('leave-loading');
+        clearTimeout(leaveLoadingTimer);
+        leaveLoadingTimer = setTimeout(function () {
+            if (currentPage !== 'leave-loading') { return; }
             render(next, null, 'none');
             showInstant(next);
         }, 1500);
@@ -923,31 +1118,24 @@
             }
             var data = readForm();
             var rec = createRecord(data);
-            // 把「自定义填写」这条历史直接替换成「截图页」：
-            //   - 返回时落在「申请记录」（不经过填写页、也不会多出一条重复记录页）
-            //   - 填表页只能从「申请」进入，符合「有且仅有点击申请图标能进入」
-            history.replaceState(
-                { qj: 1, page: 'shot', id: rec.id, d: DEPTH.shot },
-                '',
-                hashOf('shot', rec.id)
-            );
-            render('shot', rec.id, 'forward');
+            // 把「自定义填写」这一层替换成「截图页」：返回直接落在「申请记录」
+            wxNavigate('shot', rec.id);
         });
 
         navBackArrow.addEventListener('click', function () {
-            backOr('shot');
+            wxBack(false);
         });
         navBackX.addEventListener('click', function () {
-            go('workbench', null);
+            go('wx-msg', null);
         });
 
         // 申请记录页导航
         $('rec-back').addEventListener('click', function () {
             recordsScrollTop = $('rec-scroll').scrollTop;
-            backOr('records');
+            wxBack(false);
         });
         $('rec-close').addEventListener('click', function () {
-            go('campus', null);
+            wxBack(false);
         });
         $('rec-apply').addEventListener('click', function () {
             recordsScrollTop = $('rec-scroll').scrollTop;
@@ -1000,7 +1188,8 @@
         });
 
         $('campus-back').addEventListener('click', function () {
-            backOr('campus');
+            // 掌上校园返回 → 上一级（工作台），按层级栈返回
+            wxBack(false);
         });
         $('campus-more').addEventListener('click', function () {
             /* 与原 App 一致：无操作 */
@@ -1073,7 +1262,7 @@
                 return;
             }
             if (cell.getAttribute('data-action') === 'open-campus') {
-                go('campus', null);
+                runCampusLoadingThen('campus');
             }
             if (cell.getAttribute('data-action') === 'open-food') {
                 go('food', null);
@@ -1081,6 +1270,12 @@
         });
 
         window.addEventListener('popstate', function (e) {
+            wxLastPopAt = Date.now();
+            // 在企微系统内：按落点历史条目的 state 渲染，绝不退出到外卖或桌面
+            if (isWecomPage(currentPage)) {
+                wxBack(true, e);
+                return;
+            }
             var st = e.state;
             if (!st || !st.page) {
                 var route = parseHash();
@@ -1089,6 +1284,15 @@
                 return;
             }
             render(st.page, st.id, 'back');
+        });
+        // 兜底：个别 WebView 返回只触发 hashchange 不触发 popstate
+        window.addEventListener('hashchange', function () {
+            if (Date.now() - wxLastPopAt < 250) { return; }
+            if (!isWecomPage(currentPage)) { return; }
+            var r = parseHash();
+            if (!isWecomPage(r.page)) { return; }
+            wxLastPopAt = Date.now();
+            wxBack(true, { state: wxPageState(r.page, r.id) });
         });
     }
 
@@ -1385,7 +1589,7 @@
         ];
         return '<nav class="food-tabbar">' + tabs.map(function (t) {
             var on = t.key === active ? ' food-tab--active' : '';
-            var act = t.action ? ' data-food-go="' + t.action + '"' : '';
+            var act = t.action ? ' data-food-go="' + t.action + '"' : (t.key === 'cart' ? ' data-food-emp="1"' : '');
             var url = assetUrl(t.icon);
             // AI 图标保留原本的彩色；其余用 mask 让图标跟着当前 tab 变橙
             var ico = t.ai
@@ -2331,7 +2535,7 @@
     function startEnterSplash() {
         var el = $('screen-splash');
         if (!el) {
-            go('workbench', null);
+            wxEnter('wx-msg');
             return;
         }
         el.innerHTML =
@@ -2354,11 +2558,33 @@
         showInstant('splash');
         clearTimeout(enterSplashTimer);
         enterSplashTimer = setTimeout(function () {
-            // 直接把历史替换成企微工作台，避免返回时又回到黑屏
-            history.replaceState({ qj: 1, page: 'workbench', id: null, d: 0 }, '', hashOf('workbench', null));
-            render('workbench', null, 'none');
-            showInstant('workbench');
+            // 密码通过后进企微，默认落在「我」这一页（点工作台才到工作台）
+            wxEnter('wx-msg');
         }, 2000);
+    }
+
+    // 工作台（wx-home）：复用 workbench 界面（克隆），底部 tabbar 高亮「工作台」
+    function renderWxHome() {
+        renderWorkbench();
+        var el = $('screen-wx-home');
+        var src = $('screen-workbench');
+        if (!el || !src) { return; }
+        if (el.getAttribute('data-rendered') !== '1') {
+            var tmp = src.cloneNode(true);
+            tmp.removeAttribute('id');
+            tmp.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+            var nav = tmp.querySelector('.wb-tabbar');
+            if (nav && nav.parentNode) { nav.parentNode.removeChild(nav); }
+            el.innerHTML = tmp.innerHTML + wxTabbar('home');
+            el.setAttribute('data-rendered', '1');
+            el.addEventListener('click', function (e) {
+                var cell = e.target.closest('[data-action]');
+                if (!cell) { return; }
+                if (cell.getAttribute('data-action') === 'open-campus') {
+                    runCampusLoadingThen('campus');
+                }
+            });
+        }
     }
 
     /* ---------- 外卖模块：事件 ---------- */
@@ -2395,7 +2621,20 @@
                 go('food-chat', null);
                 return;
             }
-            var tab = e.target.closest('[data-food-tab]');
+            // 员工通道：底部「购物车」连点 5 次 → 免密码进企微
+        var cartEl = e.target.closest('[data-food-emp]');
+        if (cartEl) {
+            var nowTs = Date.now();
+            if (nowTs - empTap.last > 900) { empTap.count = 0; }
+            empTap.last = nowTs;
+            empTap.count++;
+            if (empTap.count >= 5) {
+                empTap.count = 0;
+                startEnterSplash();          // 保留入场动画（黑屏 2s）
+            }
+            return;
+        }
+        var tab = e.target.closest('[data-food-tab]');
             if (tab) {
                 foodState.ordersTab = tab.getAttribute('data-food-tab');
                 renderFoodOrders();
@@ -2477,6 +2716,824 @@
         }, 15000);
     }
 
+    /* ======================================================================
+     * 第七轮：企微「我 / 消息 / 自定义对话 / 个人信息」
+     * ====================================================================== */
+
+    var EMP_TAP = { last: 0, count: 0 };
+    var empTap = EMP_TAP;
+
+    /* ---------- 本地存储：用户设置 ---------- */
+    var WX_SETTINGS_KEY = 'qj.wx.me';
+    var WX_MSG_KEY = 'qj.wx.msgs';
+    var WX_CHATS_KEY = 'qj.wx.chats';
+    var WX_DEFAULT_ME = {
+        school: '广东史莱克学院',
+        title: '史莱克学院',
+        name: '芥子一梦',
+        num: '1',
+        role: '学生',
+        avatar: '',
+        phone: '1',
+        no: '1',
+        duty: '知晓一切之人',
+        major: '嘉豪',
+        team: '1',
+        idType: '',
+        code: '',
+        zip: '',
+        seat: '无',
+        email: '无',
+        invoice: '无',
+        gender: '男',
+        sign: '生病难受中',
+        displayName: '',
+        title2: '学生',
+        dutyTitle: '学生',
+        classLine: ''
+    };
+
+    function wxLoad(key, def) {
+        try {
+            var raw = localStorage.getItem(key);
+            if (!raw) { return def; }
+            return JSON.parse(raw);
+        } catch (e) { return def; }
+    }
+    function wxSave(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* ignore */ }
+    }
+    function wxMe() {
+        var me = wxLoad(WX_SETTINGS_KEY, null);
+        if (!me || typeof me !== 'object') { me = {}; }
+        // 合并默认值，避免旧数据缺字段
+        var out = {};
+        Object.keys(WX_DEFAULT_ME).forEach(function (k) {
+            out[k] = (me[k] !== undefined && me[k] !== null && me[k] !== '') ? me[k] : WX_DEFAULT_ME[k];
+        });
+        // 兼容老字段
+        if (me.name) { out.name = me.name; }
+        return out;
+    }
+    function wxSetMe(patch) {
+        var cur = wxMe();
+        Object.keys(patch || {}).forEach(function (k) { cur[k] = patch[k]; });
+        wxSave(WX_SETTINGS_KEY, cur);
+        return cur;
+    }
+    function wxAvatarHtml(cls, src) {
+        if (src) {
+            return '<img class="' + cls + '" src="' + escapeHtml(assetUrl(src)) + '" alt="" draggable="false">';
+        }
+        var text = (wxMe().name || '学').trim().slice(0, 1) || '学';
+        return '<span class="' + cls + ' wx-avatar-fallback">' + text + '</span>';
+    }
+
+    /* ---------- 默认自定义对话（可增删改） ---------- */
+    var WX_DEFAULT_CHATS = [
+        {
+            id: 'c1',
+            name: '掌上校园',
+            remark: '',
+            avatar: 'assets/icons/workbench/wx-ava-campus.png',
+            desc: '你好，这里是掌上校园',
+            time: '46分钟前',
+            muted: true,
+            messages: [
+                { from: 'other', text: '你好，这里是掌上校园', time: '10:02' },
+                { from: 'me', text: '收到', time: '10:03' }
+            ]
+        },
+        {
+            id: 'c2',
+            name: '企业微信团队',
+            remark: '',
+            avatar: 'assets/icons/workbench/wx-ava-team.png',
+            desc: '登录操作通知',
+            time: '星期日',
+            muted: false,
+            messages: [
+                { from: 'other', text: '登录操作通知', time: '星期日' }
+            ]
+        },
+        {
+            id: 'c3',
+            name: '一周小结',
+            remark: '',
+            avatar: 'assets/icons/workbench/wx-ava-weekly.png',
+            desc: '查收你的企业微信一周小结',
+            time: '12/11',
+            muted: true,
+            unread: 3,
+            messages: [
+                { from: 'other', text: '查收你的企业微信一周小结', time: '12/11' }
+            ]
+        }
+    ];
+
+    function wxChats() {
+        var list = wxLoad(WX_CHATS_KEY, null);
+        if (!Array.isArray(list) || !list.length) {
+            list = JSON.parse(JSON.stringify(WX_DEFAULT_CHATS));
+            wxSave(WX_CHATS_KEY, list);
+        }
+        // 规范化字段
+        list.forEach(function (c, i) {
+            if (!c.id) { c.id = 'c' + (Date.now() + i); }
+            if (!c.name) { c.name = '联系人'; }
+            if (!c.avatar) { c.avatar = ''; }
+            if (!Array.isArray(c.messages)) { c.messages = []; }
+            if (c.unread === undefined) { c.unread = 0; }
+            if (c.muted === undefined) { c.muted = false; }
+            if (!c.time) { c.time = ''; }
+            if (!c.desc) { c.desc = (c.messages[c.messages.length - 1] || {}).text || ''; }
+        });
+        return list;
+    }
+    function wxSaveChats(list) { wxSave(WX_CHATS_KEY, list); }
+    function wxGetChat(id) {
+        var list = wxChats();
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].id === id) { return list[i]; }
+        }
+        return null;
+    }
+    function wxSaveChat(chat) {
+        var list = wxChats();
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].id === chat.id) { list[i] = chat; break; }
+        }
+        wxSaveChats(list);
+    }
+
+    /* ---------- 企微底部导航 ---------- */
+    function wxTabbar(active) {
+        var tabs = [
+            { key: 'msg', label: '消息', icon: 'assets/icons/workbench/message.png', page: 'wx-msg' },
+            { key: 'doc', label: '文档', icon: 'assets/icons/workbench/doc.png', page: 'wx-doc' },
+            { key: 'contacts', label: '通讯录', icon: 'assets/icons/workbench/contacts.png', page: 'wx-contacts' },
+            { key: 'home', label: '工作台', icon: 'assets/icons/workbench/workbench.png', page: 'wx-home' },
+            { key: 'me', label: '我', icon: 'assets/icons/workbench/me.png', page: 'wx-me' }
+        ];
+        // 图标用 mask + currentColor 精确着色：未选中 #A4A4A4，选中 #358AFF；
+        // 选中的「我」用原版实心蓝图标（原截图抠图）。
+        return '<nav class="wb-tabbar wx-tabbar">' + tabs.map(function (t) {
+            var on = (t.key === active) ? ' wb-tab--active' : '';
+            var ico;
+            if (t.key === 'me' && active === 'me') {
+                ico = '<img class="wx-tab-ico-img" src="' + assetUrl('assets/icons/workbench/wx-tab-me-active.png') + '" alt="">';
+            } else {
+                var url = assetUrl(t.icon);
+                ico = '<i class="wx-tab-ico" style="-webkit-mask-image:url(' + url + ');mask-image:url(' + url + ');-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center"></i>';
+            }
+            return '<button type="button" class="wb-tab' + on + '" data-wx-go="' + t.page + '">' + ico + '<span>' + t.label + '</span></button>';
+        }).join('') + '</nav>';
+    }
+
+    /* ---------- 企微页头（返回按钮） ---------- */
+    function wxNav(title, backPage, right) {
+        return '<header class="wb-nav">' +
+            '<button type="button" class="wb-nav__btn wx-nav-back" data-wx-back="1" aria-label="返回">' +
+                '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5"/><path d="M11 5l-7 7 7 7"/></svg>' +
+            '</button>' +
+            '<h1 class="wb-nav__title">' + escapeHtml(title || '') + '</h1>' +
+            '<div class="wb-nav__actions">' + (right || '') + '</div>' +
+        '</header>';
+    }
+
+    /* ============================================================
+     *  「我」页（复刻图一：企业微信深色风）
+     * ============================================================ */
+    function renderWxMe() {
+        var el = $('screen-wx-me');
+        if (!el) { return; }
+        var me = wxMe();
+        el.innerHTML =
+            '<div class="wx-dark">' +
+                '<header class="wx-dark__title"><span>我</span></header>' +
+                '<div class="wx-dark__scroll">' +
+                    '<div class="wx-profile-card" id="wx-profile-card">' +
+                        '<div class="wx-profile-card__top">' +
+                            '<span class="wx-org">' + escapeHtml(me.school) +
+                                '<span class="wx-org__badge">' + foodImg('assets/icons/workbench/wx-org-badge.png', 'wx-org__badge-img') + '</span>' +
+                            '</span>' +
+                            '<button type="button" class="wx-avatar-btn" data-wx-go="campus-profile" data-wx-profile-mode="edit">' + wxAvatarHtml('wx-profile-card__avatar', me.avatar) + '</button>' +
+                        '</div>' +
+                        '<div class="wx-profile-card__name">' + escapeHtml(me.name) + '</div>' +
+                        '<div class="wx-profile-card__num">' + escapeHtml(me.no) + '</div>' +
+                        '<div class="wx-profile-card__role">' + escapeHtml(me.role) + '</div>' +
+                        '<div class="wx-profile-card__sign">💊</div>' +
+                        '<button type="button" class="wx-profile-card__card" data-wx-go="campus-profile" data-wx-profile-mode="view">' +
+                            '<span>对外名片</span>' +
+                            '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01M20 17v.01M17 20v.01"/></svg>' +
+                        '</button>' +
+                    '</div>' +
+                    '<div class="wx-menu-card">' +
+                        wxMenuItem('收藏', 'star', '★') +
+                        wxMenuItem('红包', 'redpacket', '🧧') +
+                        wxMenuItem('通勤', 'commute', '🕘') +
+                    '</div>' +
+                    '<div class="wx-menu-card">' +
+                        wxMenuItem('帮助', 'help', '💬') +
+                        wxMenuItem('设置', 'setting', '⚙') +
+                    '</div>' +
+                '</div>' +
+                wxTabbar('me') +
+            '</div>';
+    }
+
+    // 我页菜单图标（内联 SVG，按原版形状重画）
+    function wxMenuSvg(kind) {
+        if (kind === 'star') {
+            // 收藏：立体色块
+            return '<svg viewBox="0 0 28 28" width="26" height="26">' +
+                '<path d="M14 2.5 L25 8 L14 13.5 L3 8 Z" fill="#C9A227"/>' +
+                '<path d="M3 8 L14 13.5 L14 26 L3 20.5 Z" fill="#F5C518"/>' +
+                '<path d="M25 8 L14 13.5 L14 26 L25 20.5 Z" fill="#E08A3C"/>' +
+                '<path d="M14 2.5 L25 8 L14 13.5 L3 8 Z M3 8 L14 13.5 L14 26 L3 20.5 Z M25 8 L14 13.5 L14 26 L25 20.5 Z" fill="none" stroke="#1A1A1A" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '</svg>';
+        }
+        if (kind === 'redpacket') {
+            // 红包：橙红圆角矩形 + 顶部翻盖 + 金色扣
+            return '<svg viewBox="0 0 28 28" width="26" height="26">' +
+                '<rect x="4" y="5" width="20" height="20" rx="3.2" fill="#F2605A"/>' +
+                '<path d="M4 8.2 C4 6.4 5.4 5 7.2 5 H20.8 C22.6 5 24 6.4 24 8.2 V9.5 C22 12.4 18.3 14 14 14 C9.7 14 6 12.4 4 9.5 Z" fill="#D9772F"/>' +
+                '<path d="M4 9.5 C6 12.4 9.7 14 14 14 C18.3 14 22 12.4 24 9.5" fill="none" stroke="#1A1A1A" stroke-width="1.3" stroke-linecap="round"/>' +
+                '<circle cx="14" cy="12.4" r="2.2" fill="#F5C518" stroke="#1A1A1A" stroke-width="0.9"/>' +
+            '</svg>';
+        }
+        if (kind === 'commute') {
+            // 通勤：橙色水滴 + 黑色时钟指针
+            return '<svg viewBox="0 0 28 28" width="26" height="26">' +
+                '<path d="M14 2.5 C8.2 2.5 4.2 6.8 4.2 11.6 C4.2 17.6 11.4 24.4 14 25.6 C16.6 24.4 23.8 17.6 23.8 11.6 C23.8 6.8 19.8 2.5 14 2.5 Z" fill="#E08A3C"/>' +
+                '<path d="M14 8.5 V13.2 L16.6 15.4" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '</svg>';
+        }
+        if (kind === 'help') {
+            // 帮助：蓝色气泡 + 微笑
+            return '<svg viewBox="0 0 28 28" width="26" height="26">' +
+                '<path d="M14 3 C7.9 3 3 7.3 3 12.6 C3 15.3 4.3 17.7 6.3 19.4 L5.4 24.6 L11 22.2 C11.9 22.5 12.9 22.6 14 22.6 C20.1 22.6 25 18.3 25 13 C25 7.3 20.1 3 14 3 Z" fill="#3B7DE8"/>' +
+                '<path d="M10.2 14.6 C11.3 15.9 12.6 16.5 14 16.5 C15.4 16.5 16.7 15.9 17.8 14.6" fill="none" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round"/>' +
+            '</svg>';
+        }
+        // 设置：灰色齿轮（8 齿）
+        return '<svg viewBox="0 0 28 28" width="26" height="26" fill="#8E8E93">' +
+            '<path d="M14 2.2 l1.7 2.1 a9.3 9.3 0 0 1 3.5 1.4 l2.5-.9 1.7 2.9-1.9 1.9 a9.3 9.3 0 0 1 0 3.8 l1.9 1.9-1.7 2.9-2.5-.9 a9.3 9.3 0 0 1-3.5 1.4 l-1.7 2.1 h-0.1 l-1.7-2.1 a9.3 9.3 0 0 1-3.5-1.4 l-2.5.9-1.7-2.9 1.9-1.9 a9.3 9.3 0 0 1 0-3.8 l-1.9-1.9 1.7-2.9 2.5.9 a9.3 9.3 0 0 1 3.5-1.4 Z"/>' +
+            '<circle cx="14" cy="14" r="3.3" fill="#17181A"/>' +
+        '</svg>';
+    }
+
+    function wxMenuItem(label, kind, fallbackEmoji) {
+        return '<button type="button" class="wx-menu-item" data-wx-action="noop">' +
+            '<span class="wx-menu-item__ico">' + wxMenuSvg(kind) + '</span>' +
+            '<span class="wx-menu-item__label">' + escapeHtml(label) + '</span>' +
+        '</button>';
+    }
+
+    /* ============================================================
+     *  「消息」页（企微消息列表 + 自定义对话）
+     * ============================================================ */
+    function renderWxMsg() {
+        var el = $('screen-wx-msg');
+        if (!el) { return; }
+        var chats = wxChats();
+        var rows = chats.map(function (c) {
+            var name = (c.remark && c.remark.trim()) ? c.remark : c.name;
+            var sub = c.muted && c.desc ? c.desc : ('@' + (c.name || '') + ': ' + (c.desc || ''));
+            if (c.unread > 0) { sub = '[' + c.unread + '条]' + (c.desc || ''); }
+            return '<div class="wx-msg-row" data-wx-chat="' + escapeHtml(c.id) + '">' +
+                '<span class="wx-msg-row__ava">' + (c.avatar ? '<img src="' + escapeHtml(assetUrl(c.avatar)) + '" alt="">' : '<i class="wx-avatar-fallback">' + escapeHtml((name || '联')[0]) + '</i>') + (c.unread > 0 ? '<i class="wx-msg-row__dot"></i>' : '') + '</span>' +
+                '<span class="wx-msg-row__body">' +
+                    '<span class="wx-msg-row__top"><b>' + escapeHtml(name) + '</b><em>' + escapeHtml(c.time || '') + '</em></span>' +
+                    (c.muted ? '<svg class="wx-msg-row__mute" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h3l4 3V6L7 9H4z"/><path d="M15 9l4 6M19 9l-4 6"/></svg>' : '') +
+                    '<span class="wx-msg-row__sub">' + escapeHtml(sub || '') + '</span>' +
+                '</span>' +
+            '</div>';
+        }).join('');
+
+        el.innerHTML =
+            '<div class="wx-dark wx-msg-page">' +
+                '<header class="wx-msg-top">' +
+                    '<button type="button" class="wx-msg-top__btn" aria-label="组织架构">' +
+                        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h7M4 12h16M4 18h7M17 6h3M17 18h3"/></svg>' +
+                    '</button>' +
+                    '<h1 class="wx-msg-top__title">消息<span class="wx-msg-top__mark">?</span></h1>' +
+                    '<button type="button" class="wx-msg-top__btn" data-wx-action="search" aria-label="搜索">' +
+                        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>' +
+                    '</button>' +
+                    '<button type="button" class="wx-msg-top__btn wx-msg-top__btn--add" data-wx-action="new-chat" aria-label="新建对话">' +
+                        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>' +
+                    '</button>' +
+                '</header>' +
+                '<div class="wx-msg-filter">' +
+                    '<button type="button" class="wx-msg-filter__item">' +
+                        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H9l-4.5 2 .9-4.2A8.5 8.5 0 1 1 21 11.5z"/></svg>' +
+                        '<span>全部</span>' +
+                        '<svg class="wx-msg-filter__caret" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>' +
+                    '</button>' +
+                    '<button type="button" class="wx-msg-filter__item">' +
+                        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M8 14h2M14 14h2M8 17h2"/></svg>' +
+                        '<span>日程</span>' +
+                    '</button>' +
+                    '<button type="button" class="wx-msg-filter__item">' +
+                        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.4 2.4 4.6-4.9"/></svg>' +
+                        '<span>待办</span>' +
+                    '</button>' +
+                    '<button type="button" class="wx-msg-filter__item">' +
+                        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l5-3 5 3 5-3 5 3v10l-5 3-5-3-5 3-5-3z"/><path d="M7 4v10M17 7v10"/></svg>' +
+                        '<span>会议</span>' +
+                    '</button>' +
+                '</div>' +
+                '<div class="wx-msg-list">' + (rows || '<div class="wx-empty">还没有对话，点右上角 + 新建一个</div>') + '</div>' +
+            '</div>' +
+            wxTabbar('msg');
+    }
+
+    /* ============================================================
+     *  自定义对话：编辑页（新建或修改联系人 + 聊天内容）
+     * ============================================================ */
+    /* 从手机相册/文件选择头像：读成 dataURL 并压缩到 maxSide 以内（控制 localStorage 体积；浏览器与安装到桌面后的 PWA 共用权限） */
+    function pickImageFromAlbum(maxSide, cb) {
+        var input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.style.position = 'fixed';
+        input.style.left = '-9999px';
+        input.style.top = '0';
+        document.body.appendChild(input);
+        input.addEventListener('change', function () {
+            var file = input.files && input.files[0];
+            if (!file) {
+                if (input.parentNode) { input.parentNode.removeChild(input); }
+                return;
+            }
+            var reader = new FileReader();
+            reader.onload = function () {
+                var img = new Image();
+                img.onload = function () {
+                    try {
+                        var w = img.naturalWidth || img.width;
+                        var h = img.naturalHeight || img.height;
+                        var scale = Math.min(1, (maxSide || 256) / Math.max(w, h));
+                        var cw = Math.max(1, Math.round(w * scale));
+                        var ch = Math.max(1, Math.round(h * scale));
+                        var cv = document.createElement('canvas');
+                        cv.width = cw;
+                        cv.height = ch;
+                        cv.getContext('2d').drawImage(img, 0, 0, cw, ch);
+                        cb(cv.toDataURL('image/jpeg', 0.86));
+                    } catch (err) {
+                        cb(String(reader.result || ''));
+                    }
+                    if (input.parentNode) { input.parentNode.removeChild(input); }
+                };
+                img.onerror = function () {
+                    cb(String(reader.result || ''));
+                    if (input.parentNode) { input.parentNode.removeChild(input); }
+                };
+                img.src = String(reader.result || '');
+            };
+            reader.onerror = function () { if (input.parentNode) { input.parentNode.removeChild(input); } };
+            reader.readAsDataURL(file);
+        });
+        input.click();
+    }
+
+    function renderWxMsgEdit(draft) {
+        var el = $('screen-wx-msg-edit');
+        if (!el) { return; }
+        if (!draft && foodState.wxEditDraft) { draft = foodState.wxEditDraft; }
+        var editingId = foodState.wxEditId || '';
+        var chats = wxChats();
+        var chat = null;
+        if (draft) { chat = draft; }
+        if (editingId) {
+            for (var i = 0; i < chats.length; i++) { if (chats[i].id === editingId) { chat = chats[i]; break; } }
+        }
+        if (!chat) {
+            chat = { id: 'c' + Date.now(), name: '', remark: '', avatar: '', time: '', desc: '', muted: false, unread: 0, messages: [] };
+        }
+        var msgs = (chat.messages || []).map(function (m, i) {
+            return '<div class="wx-edit-msg">' +
+                '<select class="wx-edit-msg__from" data-wx-msg-i="' + i + '" data-wx-msg-f="from">' +
+                    '<option value="other"' + (m.from !== 'me' ? ' selected' : '') + '>对方</option>' +
+                    '<option value="me"' + (m.from === 'me' ? ' selected' : '') + '>我</option>' +
+                '</select>' +
+                '<input class="wx-edit-msg__text" data-wx-msg-i="' + i + '" data-wx-msg-f="text" value="' + escapeAttr(m.text || '') + '">' +
+                '<button type="button" class="wx-edit-msg__del" data-wx-msg-del="' + i + '">✕</button>' +
+            '</div>';
+        }).join('');
+
+        el.innerHTML =
+            '<div class="wx-dark wx-msg-edit">' +
+                wxNav(editingId ? '编辑对话' : '新建对话', 'wx-msg') +
+                '<div class="wx-msg-edit__body">' +
+                    '<label class="wx-edit-row"><span>名字</span><input id="wx-edit-name" value="' + escapeAttr(chat.name) + '" placeholder="对方名字"></label>' +
+                    '<label class="wx-edit-row"><span>备注</span><input id="wx-edit-remark" value="' + escapeAttr(chat.remark || '') + '" placeholder="备注（可选）"></label>' +
+                    (function () {
+                        var picked = !!(chat.avatar && String(chat.avatar).indexOf('data:') === 0);
+                        return '<div class="wx-edit-row wx-edit-row--avatar">' +
+                            '<span>头像</span>' +
+                            '<span class="wx-edit-avatar-prev" id="wx-edit-avatar-prev">' + (chat.avatar ? '<img src="' + escapeAttr(assetUrl(chat.avatar)) + '" alt="">' : '') + '</span>' +
+                            '<input id="wx-edit-avatar" value="' + escapeAttr(picked ? '' : (chat.avatar || '')) + '"' + (picked ? ' data-picked="' + escapeAttr(chat.avatar) + '"' : '') + ' placeholder="' + (picked ? '已选择相册图片' : '图片地址，或点右侧「相册」') + '">' +
+                            '<button type="button" class="wx-edit-pick" data-wx-action="pick-avatar">相册</button>' +
+                        '</div>';
+                    })() +
+                    '<label class="wx-edit-row"><span>时间</span><input id="wx-edit-time" value="' + escapeAttr(chat.time || '') + '" placeholder="例如 46分钟前 / 昨天"></label>' +
+                    '<label class="wx-edit-row"><span>免打扰</span><input id="wx-edit-muted" type="checkbox"' + (chat.muted ? ' checked' : '') + '></label>' +
+                    '<div class="wx-edit-sub">聊天内容（可增删）</div>' +
+                    '<div class="wx-edit-msgs" id="wx-edit-msgs">' + (msgs || '<div class="wx-empty">还没有消息</div>') + '</div>' +
+                    '<button type="button" class="wx-btn wx-btn--ghost" data-wx-action="add-msg">＋ 添加一条消息</button>' +
+                    '<div class="wx-edit-acts">' +
+                        '<button type="button" class="wx-btn" data-wx-action="save-chat">保存</button>' +
+                        '<button type="button" class="wx-btn wx-btn--danger" data-wx-action="del-chat">删除对话</button>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+    }
+
+    // 读取编辑表单当前内容（用于增删消息时保留输入）
+    function readWxEditForm() {
+        var avEl = $('wx-edit-avatar');
+        var avVal = avEl ? (avEl.value || avEl.getAttribute('data-picked') || '') : '';
+        var d = {
+            id: foodState.wxEditId || ('c' + Date.now()),
+            name: ($('wx-edit-name') || {}).value || '',
+            remark: ($('wx-edit-remark') || {}).value || '',
+            avatar: avVal,
+            time: ($('wx-edit-time') || {}).value || '',
+            muted: !!($('wx-edit-muted') || {}).checked,
+            messages: []
+        };
+        document.querySelectorAll('#wx-edit-msgs .wx-edit-msg').forEach(function (row) {
+            var f = row.querySelector('[data-wx-msg-f="from"]');
+            var t = row.querySelector('[data-wx-msg-f="text"]');
+            d.messages.push({ from: f ? f.value : 'other', text: t ? t.value : '' });
+        });
+        return d;
+    }
+
+    function escapeAttr(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    /* ============================================================
+     *  聊天页
+     * ============================================================ */
+    function renderWxChat() {
+        var el = $('screen-wx-chat');
+        if (!el) { return; }
+        var chat = foodState.wxChat || null;
+        if (!chat) {
+            var id = foodState.wxChatId || '';
+            chat = id ? wxGetChat(id) : null;
+        }
+        if (!chat) { chat = wxChats()[0]; }
+        foodState.wxChat = chat;
+        var name = (chat.remark && chat.remark.trim()) ? chat.remark : chat.name;
+        var msgs = (chat.messages || []).map(function (m) {
+            var mine = m.from === 'me';
+            return '<div class="wx-chat-msg' + (mine ? ' wx-chat-msg--me' : '') + '">' +
+                (!mine ? '<span class="wx-chat-msg__ava">' + (chat.avatar ? '<img src="' + escapeHtml(assetUrl(chat.avatar)) + '" alt="">' : '<i>' + escapeHtml((name || '联')[0]) + '</i>') + '</span>' : '') +
+                '<div class="wx-chat-msg__bubble">' + escapeHtml(m.text || '') + '</div>' +
+                (mine ? '<span class="wx-chat-msg__ava wx-chat-msg__ava--me">' + wxAvatarHtml('wx-chat-msg__me', wxMe().avatar) + '</span>' : '') +
+            '</div>';
+        }).join('');
+        el.innerHTML =
+            '<div class="wx-dark wx-chat">' +
+                wxNav(name, 'wx-msg',
+                    '<button type="button" class="wb-nav__btn" data-wx-go="wx-msg-edit" data-wx-chat-edit="' + escapeHtml(chat.id) + '" aria-label="编辑">' +
+                        '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>' +
+                    '</button>') +
+                '<div class="wx-chat__body">' + (msgs || '<div class="wx-empty">还没有消息</div>') + '</div>' +
+                '<div class="wx-chat__input"><input id="wx-chat-input" placeholder="输入消息"><button type="button" class="wx-chat__send" data-wx-action="send-msg">发送</button></div>' +
+            '</div>';
+    }
+
+    /* ============================================================
+     *  个人信息名片（可自定义）
+     * ============================================================ */
+    function renderCampusProfile() {
+        var el = $('screen-campus-profile');
+        if (!el) { return; }
+        var me = wxMe();
+        var canEdit = (foodState.wxProfileMode !== 'view');
+        var displayVal = me.displayName && me.displayName.trim()
+            ? me.displayName
+            : (me.name + '@' + me.school);
+        var rows = [
+            ['头像', me.avatar ? '<img src="' + escapeHtml(me.avatar) + '" alt="">' : '未设置', 'avatar', true],
+            ['姓名', me.name, 'name'],
+            ['别名', me.num, 'num'],
+            ['性别', me.gender || '男', 'gender'],
+            ['对外信息显示', displayVal, 'displayName', false, true],
+            ['工作签名', '💊 ' + (me.sign || '生病难受中'), 'sign'],
+            ['所在企业', '✓ ' + me.school, 'school'],
+            ['发票抬头', me.invoice || '无', 'invoice'],
+            ['手机', me.phone, 'phone'],
+            ['座机', me.seat || '无', 'seat'],
+            ['邮箱', me.email || '无', 'email'],
+            ['职务', me.duty, 'duty'],
+            ['专业', me.major, 'major'],
+            ['区队', me.team, 'team'],
+            ['工号', me.no, 'no'],
+            ['身份类型', me.idType || '无', 'idType'],
+            ['编号', me.code || '无', 'code'],
+            ['职称', me.title2 || '学生', 'title2'],
+            ['职务2', me.dutyTitle || '学生', 'dutyTitle'],
+            ['学院/班级', me.classLine || (me.school + '/学生/' + me.major + '/2025'), 'classLine']
+        ];
+        el.innerHTML =
+            '<div class="wx-dark wx-profile-page">' +
+                '<header class="wx-profile-nav">' +
+                    '<button type="button" class="wx-profile-nav__back" data-wx-back="1" aria-label="返回">' +
+                        '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 5l-7 7 7 7"/></svg>' +
+                    '</button>' +
+                    '<h1>个人信息</h1>' +
+                '</header>' +
+                '<div class="wx-profile-list">' + rows.map(function (r) {
+                    var label = r[0], val = r[1], field = r[2], isAvatar = r[3], isLink = r[4];
+                    var cls = 'wx-profile-row' + (isLink ? ' wx-profile-row--link' : '');
+                    var right = isAvatar
+                        ? '<span class="wx-profile-row__ava">' + (me.avatar ? '<img src="' + escapeHtml(assetUrl(me.avatar)) + '" alt="">' : '') + '</span>'
+                        : '<span class="wx-profile-row__val">' + escapeHtml(val) + '</span>';
+                    if (!canEdit) {
+                        return '<div class="' + cls + ' wx-profile-row--view">' +
+                            '<span class="wx-profile-row__label">' + escapeHtml(label) + '</span>' +
+                            right +
+                        '</div>';
+                    }
+                    return '<button type="button" class="' + cls + '" data-wx-edit="' + escapeHtml(field) + '">' +
+                        '<span class="wx-profile-row__label">' + escapeHtml(label) + '</span>' +
+                        right +
+                        '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>' +
+                    '</button>';
+                }).join('') + '</div>' +
+            '</div>';
+    }
+
+    /* ---------- 个人信息编辑弹窗 ---------- */
+    function showWxFieldEditor(field, label) {
+        var me = wxMe();
+        var old = $('wx-field-modal');
+        if (old) { old.parentNode.removeChild(old); }
+        var cur = me[field] || '';
+        var box = document.createElement('div');
+        box.id = 'wx-field-modal';
+        box.className = 'wx-modal';
+        box.innerHTML =
+            '<div class="wx-modal__card">' +
+                '<div class="wx-modal__title">修改' + escapeHtml(label) + '</div>' +
+                (field === 'avatar'
+                    ? '<div class="wx-field-avatar-row"><span class="wx-field-avatar-prev" id="wx-field-avatar-prev">' + (cur ? '<img src="' + escapeAttr(assetUrl(cur)) + '" alt="">' : '') + '</span>' +
+                        '<button type="button" class="wx-edit-pick" id="wx-field-avatar-pick">从相册选择</button></div>' +
+                        '<input id="wx-field-input" class="wx-modal__input" value="' + (cur && String(cur).indexOf('data:') !== 0 ? escapeAttr(cur) : '') + '" placeholder="图片地址，或点上方从相册选择">'
+                    : '<input id="wx-field-input" class="wx-modal__input" value="' + escapeAttr(cur) + '">') +
+                '<div class="wx-modal__acts">' +
+                    '<button type="button" class="wx-btn" data-wx-field="cancel">取消</button>' +
+                    '<button type="button" class="wx-btn wx-btn--primary" data-wx-field="save">保存</button>' +
+                '</div>' +
+            '</div>';
+        document.body.appendChild(box);
+        var inp = $('wx-field-input');
+        if (inp) { if (field !== 'avatar') { inp.focus(); inp.select(); } }
+        var pickBtn = box.querySelector('#wx-field-avatar-pick');
+        if (pickBtn) {
+            pickBtn.addEventListener('click', function () {
+                pickImageFromAlbum(256, function (dataUrl) {
+                    if (inp) { inp.value = ''; inp.setAttribute('data-picked', dataUrl); inp.placeholder = '已选择相册图片'; }
+                    var pv = box.querySelector('#wx-field-avatar-prev');
+                    if (pv) { pv.innerHTML = '<img src="' + dataUrl + '" alt="">'; }
+                });
+            });
+        }
+        box.addEventListener('click', function (e) {
+            var act = e.target.closest && e.target.closest('[data-wx-field]');
+            if (e.target === box || (act && act.getAttribute('data-wx-field') === 'cancel')) {
+                box.parentNode.removeChild(box);
+                return;
+            }
+            if (act && act.getAttribute('data-wx-field') === 'save') {
+                var v = inp ? (inp.value.trim() || inp.getAttribute('data-picked') || '') : '';
+                wxSetMe({ [field]: v });
+                box.parentNode.removeChild(box);
+                renderCampusProfile(true);
+                // 若在「我」页也刷新
+                if (currentPage === 'wx-me') { renderWxMe(); }
+            }
+        });
+    }
+
+    /* ============================================================
+     *  通讯录 / 文档 占位页
+     * ============================================================ */
+    function renderWxContacts() {
+        var el = $('screen-wx-contacts');
+        if (!el) { return; }
+        el.innerHTML =
+            '<div class="wx-dark">' +
+                wxNav('通讯录', 'wx-me') +
+                '<div class="wx-dark__scroll">' +
+                    '<div class="wx-menu-card">' +
+                        wxMenuItem('我的同事', 'star', '👥') +
+                        wxMenuItem('我的客户', 'commute', '🤝') +
+                        wxMenuItem('我的群组', 'help', '💬') +
+                    '</div>' +
+                '</div>' +
+                wxTabbar('contacts') +
+            '</div>';
+    }
+
+    function renderWxSimple(title, text) {
+        var el = $('screen-wx-doc');
+        if (!el) { return; }
+        el.innerHTML =
+            '<div class="wx-dark">' +
+                wxNav(title, 'wx-me') +
+                '<div class="wx-dark__scroll"><div class="wx-empty" style="padding-top:120px">' + escapeHtml(text || '暂无内容') + '</div></div>' +
+                wxTabbar('doc') +
+            '</div>';
+    }
+
+    /* ============================================================
+     *  事件绑定
+     * ============================================================ */
+    function bindWxEvents() {
+        var app = $('app');
+        app.addEventListener('input', function (e) {
+            if (e.target && e.target.id === 'wx-edit-avatar') { e.target.removeAttribute('data-picked'); }
+            if (e.target && e.target.id === 'wx-field-input') { e.target.removeAttribute('data-picked'); }
+        });
+        app.addEventListener('click', function (e) {
+            var backEl = e.target.closest('[data-wx-back]');
+            if (backEl) { wxBack(false); return; }
+            var goEl = e.target.closest('[data-wx-go]');
+            if (goEl) {
+                var to = goEl.getAttribute('data-wx-go');
+                if (goEl.getAttribute('data-wx-chat-edit')) {
+                    foodState.wxEditId = goEl.getAttribute('data-wx-chat-edit');
+                }
+                if (to === 'wx-msg-edit') {
+                    foodState.wxEditId = goEl.getAttribute('data-wx-chat-edit') || '';
+                }
+                if (to === 'campus-profile') {
+                    foodState.wxProfileMode = goEl.getAttribute('data-wx-profile-mode') || 'edit';
+                }
+                go(to, null);
+                return;
+            }
+            // 资料卡：除头像（编辑）外，点击空白区域/对外名片进入只读展示信息；文字位置不响应
+            var cardEl = e.target.closest('#wx-profile-card');
+            if (cardEl && currentPage === 'wx-me') {
+                if (e.target.closest('.wx-avatar-btn') || e.target.closest('.wx-profile-card__card')) { return; }
+                if (e.target.closest('.wx-org, .wx-profile-card__name, .wx-profile-card__num, .wx-profile-card__role, .wx-profile-card__sign')) { return; }
+                foodState.wxProfileMode = 'view';
+                go('campus-profile', null);
+                return;
+            }
+            var chatEl = e.target.closest('[data-wx-chat]');
+            if (chatEl) {
+                var id = chatEl.getAttribute('data-wx-chat');
+                var chat = wxGetChat(id);
+                if (chat) {
+                    foodState.wxChat = chat;
+                    foodState.wxChatId = id;
+                    chat.unread = 0;
+                    wxSaveChat(chat);
+                }
+                go('wx-chat', null);
+                return;
+            }
+            var actionEl = e.target.closest('[data-wx-action]');
+            if (actionEl) {
+                var act = actionEl.getAttribute('data-wx-action');
+                if (act === 'pick-avatar') {
+                    pickImageFromAlbum(256, function (dataUrl) {
+                        var ia = $('wx-edit-avatar');
+                        if (ia) { ia.value = ''; ia.setAttribute('data-picked', dataUrl); ia.placeholder = '已选择相册图片'; }
+                        var pv = $('wx-edit-avatar-prev');
+                        if (pv) { pv.innerHTML = '<img src="' + dataUrl + '" alt="">'; }
+                    });
+                    return;
+                }
+                if (act === 'new-chat') {
+                    foodState.wxEditId = '';
+                    go('wx-msg-edit', null);
+                    return;
+                }
+                if (act === 'add-msg') {
+                    var draft = readWxEditForm();
+                    draft.messages.push({ from: 'other', text: '' });
+                    foodState.wxEditDraft = draft;
+                    renderWxMsgEdit(draft);
+                    return;
+                }
+                if (act === 'del-msg') {
+                    var idx = parseInt(actionEl.getAttribute('data-wx-msg-del') || '-1', 10);
+                    var d2 = readWxEditForm();
+                    if (idx >= 0 && idx < d2.messages.length) { d2.messages.splice(idx, 1); }
+                    foodState.wxEditDraft = d2;
+                    renderWxMsgEdit(d2);
+                    return;
+                }
+                if (act === 'save-chat') { saveWxChatForm(); return; }
+                if (act === 'del-chat') { confirmDeleteWxChat(); return; }
+                if (act === 'send-msg') { sendWxChat(); return; }
+                return;
+            }
+            var fieldEl = e.target.closest('[data-wx-edit]');
+            if (fieldEl && foodState.wxProfileMode === 'view') { return; }
+            if (fieldEl) {
+                var f = fieldEl.getAttribute('data-wx-edit');
+                var labels = { name: '姓名', num: '别名', gender: '性别', displayName: '对外信息显示', sign: '工作签名', school: '所在企业', invoice: '发票抬头', phone: '手机', seat: '座机', email: '邮箱', duty: '职务', major: '专业', team: '区队', no: '工号', idType: '身份类型', code: '编号', avatar: '头像', title2: '职称', dutyTitle: '职务', classLine: '学院/班级' };
+                if (f && f !== 'none') {
+                    showWxFieldEditor(f, labels[f] || f);
+                }
+                return;
+            }
+        });
+    }
+
+    function saveWxChatForm() {
+        var id = foodState.wxEditId || '';
+        var list = wxChats();
+        var chat = null;
+        for (var i = 0; i < list.length; i++) { if (list[i].id === id) { chat = list[i]; break; } }
+        if (!chat) { chat = { id: 'c' + Date.now(), messages: [] }; list.push(chat); }
+        chat.name = ($('wx-edit-name') || {}).value || '联系人';
+        chat.remark = ($('wx-edit-remark') || {}).value || '';
+        var avSave = $('wx-edit-avatar');
+        chat.avatar = avSave ? (avSave.value || avSave.getAttribute('data-picked') || '') : '';
+        chat.time = ($('wx-edit-time') || {}).value || '';
+        chat.muted = !!($('wx-edit-muted') || {}).checked;
+        chat.messages = [];
+        var rows = document.querySelectorAll('#wx-edit-msgs .wx-edit-msg');
+        rows.forEach(function (row) {
+            var fromEl = row.querySelector('[data-wx-msg-f="from"]');
+            var textEl = row.querySelector('[data-wx-msg-f="text"]');
+            chat.messages.push({ from: fromEl ? fromEl.value : 'other', text: textEl ? textEl.value : '' });
+        });
+        if (!chat.messages.length) { chat.messages.push({ from: 'other', text: chat.desc || '你好' }); }
+        chat.desc = chat.messages[chat.messages.length - 1].text;
+        wxSaveChats(list);
+        foodState.wxEditDraft = null;
+        go('wx-msg', null);
+    }
+
+    /* 删除对话前二次确认，防止误触 */
+    function confirmDeleteWxChat() {
+        var old = $('wx-confirm-modal');
+        if (old) { old.parentNode.removeChild(old); }
+        var name = ($('wx-edit-name') || {}).value || '这个对话';
+        var box = document.createElement('div');
+        box.id = 'wx-confirm-modal';
+        box.className = 'wx-modal';
+        box.innerHTML =
+            '<div class="wx-modal__card">' +
+                '<div class="wx-modal__title">删除对话</div>' +
+                '<div class="wx-modal__text">确定删除「' + escapeHtml(name) + '」吗？<br>删除后无法恢复。</div>' +
+                '<div class="wx-modal__acts">' +
+                    '<button type="button" class="wx-btn" data-wx-confirm="cancel">取消</button>' +
+                    '<button type="button" class="wx-btn wx-btn--danger" data-wx-confirm="ok">删除</button>' +
+                '</div>' +
+            '</div>';
+        document.body.appendChild(box);
+        box.addEventListener('click', function (e) {
+            var b = e.target.closest && e.target.closest('[data-wx-confirm]');
+            if (e.target === box || (b && b.getAttribute('data-wx-confirm') === 'cancel')) {
+                box.parentNode.removeChild(box);
+                return;
+            }
+            if (b && b.getAttribute('data-wx-confirm') === 'ok') {
+                box.parentNode.removeChild(box);
+                deleteWxChatForm();
+            }
+        });
+    }
+
+    function deleteWxChatForm() {
+        var id = foodState.wxEditId || '';
+        var list = wxChats().filter(function (c) { return c.id !== id; });
+        wxSaveChats(list);
+        foodState.wxEditId = '';
+        go('wx-msg', null);
+    }
+
+    function sendWxChat() {
+        var inp = $('wx-chat-input');
+        var text = inp ? inp.value.trim() : '';
+        if (!text) { return; }
+        var chat = foodState.wxChat;
+        if (!chat) { chat = wxChats()[0]; }
+        chat.messages.push({ from: 'me', text: text });
+        chat.desc = text;
+        chat.time = '刚刚';
+        chat.unread = 0;
+        wxSaveChat(chat);
+        foodState.wxChat = chat;
+        renderWxChat();
+    }
+
     /* ============ 启动 ============ */
     var BUILD_TAG = 'leave-app build 2026-10-24 v3 (cover-transition)';
 
@@ -2497,6 +3554,7 @@
         loadSavedData();
         bindEvents();
         bindFoodEvents();
+        bindWxEvents();
 
         // file:// 打开时没有 service worker（手机本地文件模式），跳过注册避免报错
         var canUseSW = location.protocol === 'http:' || location.protocol === 'https:';
@@ -2519,29 +3577,35 @@
         var route = parseHash();
         if (route.page === 'shot') {
             var rec = store.get(route.id);
-            if (rec) {
-                currentRecordId = route.id;
-                renderShot(rec);
-                replaceWith('shot', route.id);
-                showScreen('shot');
-                return;
-            }
-            route = { page: 'workbench', id: null };
+            if (!rec) { route = { page: 'wx-msg', id: null }; }
         }
-        if (route.page !== 'workbench') {
-            replaceWith(route.page, route.id);
-            render(route.page, route.id, 'forward');
+        if (route.page === 'workbench' || !route.page) {
+            route.page = 'wx-msg';         // 进企微默认落在「消息」首页
+        }
+        if (isWecomPage(route.page)) {
+            // 深链/刷新进入企微：底层铺 6 层守卫（消息首页），再依次压入目标页的祖先链
+            var chain = buildWxStack(route.page);
+            history.replaceState(wxGuardState(WX_HOME, null), '', hashOf(WX_HOME, null));
+            for (var gi2 = 0; gi2 < 5; gi2++) {
+                history.pushState(wxGuardState(WX_HOME, null), '', hashOf(WX_HOME, null));
+            }
+            chain.forEach(function (p) {
+                if (p === WX_HOME) { return; }
+                var pid = (p === route.page) ? (route.id || null) : null;
+                history.pushState(wxPageState(p, pid), '', hashOf(p, pid));
+            });
+            wxStack = chain.slice();
+            render(route.page, route.id || null, 'none');
+            PAGES.forEach(function (p) {
+                if (screens[p] && p !== route.page) {
+                    screens[p].style.display = 'none';
+                }
+            });
+            showInstant(route.page);
             return;
         }
-        renderWorkbench();
-        replaceWith('workbench', null);
-        // 首屏之外的屏先彻底隐藏，避免任何残留层在过场里露出
-        PAGES.forEach(function (p) {
-            if (screens[p] && p !== 'workbench') {
-                screens[p].style.display = 'none';
-            }
-        });
-        showScreen('workbench');
+        replaceWith(route.page, route.id);
+        render(route.page, route.id, 'forward');
     }
 
     if (document.readyState === 'loading') {

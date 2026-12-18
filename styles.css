@@ -2901,3 +2901,697 @@ body.is-wxwork .form-topbar__link {
     font-family: inherit;
 }
 .name-edit__btn--primary { background: #4C8AF5; color: #fff; }
+
+/* ============================================================
+   第七轮：企业微信「我 / 消息 / 自定义对话 / 个人信息」
+   ============================================================ */
+.wx-dark {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    background: #000;
+    color: #fff;
+    min-height: 0;
+}
+/* 我页：顶部标题（原版测量：标题 ink 58–74，卡片顶 108.3） */
+.wx-dark__title {
+    flex: 0 0 auto;
+    height: 56px;
+    padding-top: env(safe-area-inset-top, 0px);
+    box-sizing: content-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 0;
+}
+.wx-dark__scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px 16px 24px;
+}
+
+/* 我页：资料卡（原版测量值） */
+.wx-profile-card {
+    background: #191919;
+    border-radius: 8px;
+    padding: 0;
+    margin-bottom: 17px;
+    position: relative;
+}
+.wx-profile-card__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 18px 16px 0 16px;
+}
+.wx-org {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 17px;
+    color: #9C9D9F;
+    font-weight: 400;
+    line-height: 24px;
+    height: 24px;
+}
+.wx-org__badge { display: inline-flex; align-items: center; }
+.wx-org__badge-img { width: 18px; height: 18px; object-fit: contain; display: block; }
+.wx-avatar-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    margin-top: 3px;
+}
+.wx-profile-card__avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 8px;
+    object-fit: cover;
+    display: block;
+    background: #2A2B2E;
+}
+.wx-avatar-fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #2E6BE6;
+    color: #fff;
+    font-size: 24px;
+    font-weight: 700;
+    width: 56px;
+    height: 56px;
+    border-radius: 8px;
+}
+.wx-profile-card__name {
+    font-size: 22px;
+    font-weight: 600;
+    color: #FFFFFF;
+    margin: 6px 0 0 16px;
+    line-height: 1.2;
+    letter-spacing: 0;
+}
+.wx-profile-card__num {
+    font-size: 14px;
+    color: #B3B4B6;
+    margin: 8px 0 0 16px;
+    line-height: 1.2;
+    letter-spacing: 0;
+}
+.wx-profile-card__role {
+    font-size: 14px;
+    color: #A9AAAD;
+    margin: 2px 0 0 16px;
+    line-height: 1.2;
+}
+.wx-profile-card__sign {
+    position: absolute;
+    right: 16px;
+    top: 122px;
+    font-size: 15px;
+    line-height: 1;
+}
+.wx-profile-card__card {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 14px 0 0 0;
+    padding: 16px 16px 16px 16px;
+    border: 0;
+    background: transparent;
+    color: #737579;
+    font-size: 14px;
+    line-height: 1.2;
+    font-family: inherit;
+    appearance: none;
+    box-sizing: border-box;
+    position: relative;
+}
+.wx-profile-card__card::before {
+    content: '';
+    position: absolute;
+    left: 16px;
+    right: 18px;
+    top: 0;
+    height: 1px;
+    background: #2D2E30;
+}
+.wx-profile-card__card svg { width: 18px; height: 18px; }
+
+/* 我页：菜单卡片（行高 62，分隔线从文字起点到右侧留 18） */
+.wx-menu-card {
+    background: #191919;
+    border-radius: 8px;
+    padding: 0;
+    margin-bottom: 17px;
+    overflow: hidden;
+}
+.wx-menu-item {
+    width: 100%;
+    height: 62px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 16px 0 14px;
+    box-sizing: border-box;
+    background: transparent;
+    border: 0;
+    color: #fff;
+    font-size: 16px;
+    font-family: inherit;
+    text-align: left;
+    appearance: none;
+    position: relative;
+}
+.wx-menu-item + .wx-menu-item::before {
+    content: '';
+    position: absolute;
+    left: 56px;
+    right: 18px;
+    top: 0;
+    height: 1px;
+    background: #2C2C2C;
+}
+.wx-menu-item__ico {
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 24px;
+}
+.wx-menu-item__ico svg { width: 24px; height: 24px; display: block; }
+.wx-menu-item__ico img { width: 24px; height: 24px; object-fit: contain; display: block; }
+.wx-menu-item__emoji { font-size: 20px; line-height: 1; }
+.wx-menu-item__label { flex: 1 1 auto; }
+
+/* 我页：底部 tabbar（原版：bg #131313，高 60，未选中 #A4A4A4，选中 #358AFF） */
+.wx-tabbar {
+    flex: 0 0 auto;
+    background: #131313;
+    border-top: 1px solid #1D1D1D;
+}
+.wx-tabbar .wb-tab {
+    height: 60px;
+    gap: 2px;
+    color: #A4A4A4;
+}
+.wx-tabbar .wb-tab--active { color: #358AFF; }
+.wx-tabbar .wb-tab span { font-size: 10.5px; }
+.wx-tabbar .wb-tab .wx-tab-ico {
+    width: 24px;
+    height: 24px;
+    display: block;
+    background-color: currentColor;
+}
+.wx-tabbar .wb-tab .wx-tab-ico-img {
+    width: 24px;
+    height: 24px;
+    display: block;
+    object-fit: contain;
+}
+
+/* 消息页（深色） */
+.wx-msg-top {
+    flex: 0 0 auto;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: env(safe-area-inset-top, 0px) 8px 0;
+    height: 52px;
+    box-sizing: content-box;
+}
+.wx-msg-top__btn[data-wx-action="search"] { margin-left: auto; }
+.wx-msg-top__btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.wx-msg-top__btn--add { color: #fff; }
+.wx-msg-top__title {
+    position: absolute;
+    left: 50%;
+    top: env(safe-area-inset-top, 0px);
+    height: 52px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    pointer-events: none;
+}
+.wx-msg-top__mark {
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-left: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: #7D7D82;
+    border: 1px solid #3B3C40;
+    border-radius: 50%;
+    width: 15px;
+    height: 15px;
+    line-height: 1;
+}
+.wx-msg-filter {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 8px 16px 10px;
+    font-size: 14px;
+    color: #8E8E93;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+}
+.wx-msg-filter::-webkit-scrollbar { display: none; }
+.wx-msg-filter__on { color: #fff; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+.wx-msg-list { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.wx-msg-row {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    padding: 12px 16px;
+    align-items: center;
+    cursor: pointer;
+}
+.wx-msg-row + .wx-msg-row::before {
+    content: '';
+    position: absolute;
+    left: 78px;
+    right: 16px;
+    top: 0;
+    height: 1px;
+    background: #1B1B1C;
+}
+.wx-msg-row:active { background: #111214; }
+.wx-msg-row__ava {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #2A2B2E;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.wx-msg-row__ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wx-msg-row__ava .wx-avatar-fallback { width: 46px; height: 46px; font-size: 18px; border-radius: 6px; }
+.wx-msg-row__body { flex: 1 1 auto; min-width: 0; }
+.wx-msg-row__top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.wx-msg-row__top b { font-size: 17px; font-weight: 500; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wx-msg-row__top em { font-style: normal; font-size: 12px; color: #6E6E73; flex: 0 0 auto; }
+.wx-msg-row__sub { display: block; font-size: 13.5px; color: #8E8E93; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 自定义对话编辑 */
+.wx-msg-edit { background: #0E0E10; }
+.wx-msg-edit__body { flex: 1 1 auto; overflow-y: auto; padding: 4px 16px 30px; }
+.wx-edit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 15px;
+    color: #C7C7CC;
+}
+.wx-edit-row input[type="text"], .wx-edit-row input:not([type]) {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: right;
+    background: transparent;
+    border: 0;
+    color: #fff;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+}
+.wx-edit-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: #2E6BE6; }
+.wx-edit-sub { margin: 18px 0 8px; font-size: 14px; color: #8E8E93; }
+.wx-edit-msgs { display: flex; flex-direction: column; gap: 8px; }
+.wx-edit-msg {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #1A1B1E;
+    border-radius: 8px;
+    padding: 8px;
+}
+.wx-edit-msg__from {
+    flex: 0 0 76px;
+    background: #2A2B2E;
+    border: 0;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 13px;
+    font-family: inherit;
+    padding: 6px;
+}
+.wx-edit-msg__text {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: #222326;
+    border: 0;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 14px;
+    font-family: inherit;
+    padding: 7px 9px;
+    outline: none;
+}
+.wx-edit-msg__del {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    background: transparent;
+    color: #FF6B6B;
+    font-size: 15px;
+}
+.wx-edit-acts { display: flex; gap: 10px; margin-top: 18px; }
+.wx-btn {
+    flex: 1 1 0;
+    height: 42px;
+    border: 0;
+    border-radius: 21px;
+    background: #2A2B2E;
+    color: #fff;
+    font-size: 15px;
+    font-family: inherit;
+}
+.wx-btn--primary { background: #2E6BE6; }
+.wx-btn--danger { background: #3A1F1F; color: #FF6B6B; }
+.wx-btn--ghost { background: #1A1B1E; color: #8E8E93; margin-top: 10px; }
+
+/* 聊天页 */
+.wx-chat { background: #0E0E10; }
+.wx-chat__body { flex: 1 1 auto; overflow-y: auto; padding: 10px 14px 20px; display: flex; flex-direction: column; gap: 12px; }
+.wx-chat-msg { display: flex; align-items: flex-start; gap: 8px; }
+.wx-chat-msg--me { justify-content: flex-end; }
+.wx-chat-msg__ava { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 6px; overflow: hidden; background: #2A2B2E; display: inline-flex; align-items: center; justify-content: center; }
+.wx-chat-msg__ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wx-chat-msg__ava i { font-style: normal; font-size: 15px; color: #fff; }
+.wx-chat-msg__ava--me .wx-chat-msg__me { width: 34px; height: 34px; border-radius: 6px; font-size: 15px; }
+.wx-chat-msg__bubble {
+    max-width: 70%;
+    background: #26272B;
+    color: #fff;
+    font-size: 15px;
+    line-height: 1.4;
+    padding: 8px 11px;
+    border-radius: 8px;
+    word-break: break-word;
+}
+.wx-chat-msg--me .wx-chat-msg__bubble { background: #2E6BE6; }
+.wx-chat__input {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 8px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: #17181A;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.wx-chat__input input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 38px;
+    border: 0;
+    border-radius: 8px;
+    background: #26272B;
+    color: #fff;
+    font-size: 15px;
+    font-family: inherit;
+    padding: 0 12px;
+    outline: none;
+}
+.wx-chat__send {
+    flex: 0 0 auto;
+    border: 0;
+    border-radius: 8px;
+    background: #2E6BE6;
+    color: #fff;
+    font-size: 15px;
+    font-family: inherit;
+    padding: 0 16px;
+}
+.wx-empty { text-align: center; color: #6E6E73; font-size: 14px; padding: 40px 0; }
+
+/* 个人信息名片 */
+.wx-profile-nav {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 52px;
+    padding: env(safe-area-inset-top, 0px) 12px 0;
+    box-sizing: content-box;
+}
+.wx-profile-nav__back { appearance: none; border: 0; background: transparent; color: #fff; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; }
+.wx-profile-nav h1 { margin: 0; font-size: 20px; font-weight: 600; color: #fff; }
+.wx-profile-list { flex: 1 1 auto; overflow-y: auto; padding-bottom: 30px; }
+.wx-profile-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font-size: 16px;
+    font-family: inherit;
+    text-align: left;
+    appearance: none;
+}
+.wx-profile-row__label { flex: 0 0 auto; color: #E5E5EA; }
+.wx-profile-row__val { flex: 1 1 auto; text-align: right; color: #8E8E93; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wx-profile-row__ava { width: 44px; height: 44px; border-radius: 8px; overflow: hidden; display: inline-flex; flex: 0 0 44px; background: #2A2B2E; }
+.wx-profile-row__ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wx-profile-row svg { flex: 0 0 auto; }
+
+/* 字段编辑弹窗 */
+.wx-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 32px;
+}
+.wx-modal__card {
+    width: 100%;
+    max-width: 300px;
+    background: #1A1B1E;
+    border-radius: 14px;
+    padding: 18px 16px 14px;
+}
+.wx-modal__title { color: #fff; font-size: 16px; font-weight: 600; text-align: center; }
+.wx-modal__input {
+    width: 100%;
+    margin-top: 14px;
+    height: 40px;
+    border: 1px solid #34353A;
+    border-radius: 8px;
+    background: #222326;
+    color: #fff;
+    font-size: 15px;
+    font-family: inherit;
+    padding: 0 12px;
+    box-sizing: border-box;
+    outline: none;
+}
+.wx-modal__acts { display: flex; gap: 10px; margin-top: 14px; }
+
+/* 工作台页头的返回按钮（wx-home 复用 wb-nav） */
+.wx-nav-back { color: #fff; }
+
+/* 工作台克隆页（wx-home）复用 workbench 的全部样式 */
+#screen-wx-home { background: #000; }
+#screen-wx-home .app-cell { display: flex; flex-direction: column; align-items: center; padding-bottom: 16px; }
+#screen-wx-home .app-cell__icon { width: 47px; height: 47px; object-fit: contain; display: block; }
+#screen-wx-home .app-cell__label { margin-top: 8px; font-size: 14px; color: #fff; font-weight: 600; text-align: center; line-height: 1.2; }
+#screen-wx-home .app-cell--tap:active .app-cell__icon { opacity: 0.75; }
+#screen-wx-home .wb-scroll { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; padding-bottom: 10px; }
+#screen-wx-home .wb-nav { flex: 0 0 auto; }
+#screen-wx-home .wb-tabbar { flex: 0 0 auto; }
+
+/* 消息页 4 个筛选平铺（图标+文字） */
+.wx-msg-filter {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 6px 0 8px;
+    overflow-x: visible;
+}
+.wx-msg-filter__item {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 40px;
+    background: transparent;
+    border: 0;
+    color: #8E8E93;
+    font-size: 15px;
+    font-family: inherit;
+    padding: 0 4px;
+    white-space: nowrap;
+}
+.wx-msg-filter__item svg { flex: 0 0 auto; }
+.wx-msg-filter__item--on { color: #fff; font-weight: 600; }
+
+
+
+/* 消息页列表细节微调（对齐原版） */
+.wx-msg-row__ava { border-radius: 10px; }
+.wx-msg-row { padding: 12px 16px; }
+.wx-msg-row__top b { font-size: 17px; font-weight: 500; letter-spacing: 0.2px; }
+.wx-msg-row__top em { font-size: 11.5px; }
+.wx-msg-row__sub { font-size: 13.5px; margin-top: 5px; }
+.wx-msg-top__title { font-size: 21px; font-weight: 600; letter-spacing: 0.5px; }
+.wx-msg-top__mark { font-size: 11px; width: 14px; height: 14px; line-height: 14px; border-color: #3A3B3F; color: #7D7D82; margin-left: 5px; }
+
+
+/* 消息行：未读小红点（头像右上角） */
+.wx-msg-row__ava { position: relative; }
+.wx-msg-row__dot {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #FF3B30;
+    border: 1.5px solid #000;
+}
+.wx-msg-row__mute { position: absolute; right: 16px; top: 36px; color: #6E6E73; }
+
+/* 个人信息只读模式 */
+.wx-profile-row--view { cursor: default; }
+.wx-profile-row--view:active { background: transparent; }
+
+/* 新建/编辑对话：从相册选头像 */
+.wx-edit-row--avatar { gap: 10px; }
+.wx-edit-avatar-prev {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    background: #2A2B2E;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.wx-edit-avatar-prev img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wx-edit-pick {
+    flex: 0 0 auto;
+    appearance: none;
+    border: 1px solid #3A3B40;
+    background: #222326;
+    color: #fff;
+    font-size: 13px;
+    line-height: 1;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-family: inherit;
+}
+.wx-edit-pick:active { opacity: .7; }
+.wx-field-avatar-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.wx-field-avatar-prev {
+    width: 52px; height: 52px; border-radius: 10px; background: #2A2B2E;
+    overflow: hidden; flex: 0 0 52px; display: inline-flex; align-items: center; justify-content: center;
+}
+.wx-field-avatar-prev img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* 删除对话确认弹窗 */
+.wx-modal__text {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #B3B4B6;
+    text-align: center;
+    word-break: break-word;
+}
+
+/* 掌上校园加载过场（工作台点「掌上校园」→ 蓝线从左填满 1.5s → 进入掌上校园） */
+#screen-leave-loading.leave-loading--campus { background: #000; }
+.cl-nav {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    height: 52px;
+    padding: env(safe-area-inset-top, 0px) 8px 0;
+    box-sizing: content-box;
+    background: #000;
+    color: #fff;
+    position: relative;
+}
+.cl-nav__btn {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+}
+.cl-nav__btn--more { margin-left: auto; }
+.cl-nav__title {
+    position: absolute;
+    left: 50%;
+    top: env(safe-area-inset-top, 0px);
+    height: 52px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 0.5px;
+}
+.cl-progress {
+    flex: 0 0 auto;
+    height: 3px;
+    background: #0A1626;
+    overflow: hidden;
+}
+.cl-progress i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #1E6FE8, #3F93FF);
+    border-radius: 0 2px 2px 0;
+    animation: cl-fill 1.5s linear forwards;
+}
+@keyframes cl-fill {
+    0% { width: 0; }
+    100% { width: 100%; }
+}
