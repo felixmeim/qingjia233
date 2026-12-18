@@ -1,10 +1,10 @@
-﻿const CACHE_NAME = 'qingjia-cache-v25';
+﻿const CACHE_NAME = 'qingjia-cache-v27';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css',
+  './styles.css?v=7',
   './assets/tailwind.css',
-  './script.js',
+  './script.js?v=7',
   './manifest.json',
   './icon-192-v6.png',
   './icon-512-v6.png',
@@ -68,6 +68,21 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) {
     return; // 跨域（如 Tailwind CDN）交给浏览器默认策略
+  }
+
+  // 脚本 / 样式 / 清单：网络优先（先拿最新，断网才回退缓存），避免更新后仍旧执行缓存里的旧版
+  const isFreshFirst = /\.(js|css|json)$/.test(url.pathname);
+  if (isFreshFirst) {
+    event.respondWith(
+      fetch(req)
+        .then(res => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(req, copy)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
   }
 
   event.respondWith(

@@ -20,14 +20,14 @@
     var MAX_RECORDS = 100;
     var STATUS_TEXT = '审核通过';               // 所有生成记录一律审核通过
 
-    var PAGES = ['workbench', 'campus', 'records', 'form', 'shot', 'food-home', 'food', 'food-orders', 'food-order-detail', 'food-messages', 'food-chat', 'food-ai', 'food-address', 'food-shop', 'food-item', 'splash', 'leave-loading', 'wx-me', 'wx-home', 'wx-msg', 'wx-chat', 'wx-doc', 'wx-contacts', 'campus-profile', 'wx-msg-edit'];
+    var PAGES = ['workbench', 'campus', 'records', 'form', 'shot', 'food-home', 'food', 'food-orders', 'food-order-detail', 'food-messages', 'food-chat', 'food-ai', 'food-address', 'food-shop', 'food-item', 'splash', 'leave-loading', 'warn-splash', 'wx-me', 'wx-home', 'wx-msg', 'wx-chat', 'wx-doc', 'wx-contacts', 'campus-profile', 'wx-msg-edit'];
     var DEPTH = { workbench: 0, campus: 1, records: 2, form: 3, shot: 3,
-        'food-home': 1, food: 1, 'food-orders': 2, 'food-order-detail': 3, 'food-messages': 2, 'food-chat': 3, 'food-ai': 1, 'food-address': 2, 'food-shop': 2, 'food-item': 3, splash: 0, 'leave-loading': 2, 'wx-me': 0, 'wx-home': 0, 'wx-msg': 0, 'wx-chat': 1, 'wx-doc': 0, 'wx-contacts': 0, 'campus-profile': 2, 'wx-msg-edit': 1 };
+        'food-home': 1, food: 1, 'food-orders': 2, 'food-order-detail': 3, 'food-messages': 2, 'food-chat': 3, 'food-ai': 1, 'food-address': 2, 'food-shop': 2, 'food-item': 3, splash: 0, 'leave-loading': 2, 'warn-splash': 3, 'wx-me': 0, 'wx-home': 0, 'wx-msg': 0, 'wx-chat': 1, 'wx-doc': 0, 'wx-contacts': 0, 'campus-profile': 2, 'wx-msg-edit': 1 };
     var FALLBACK = { campus: 'wx-home', records: 'campus', form: 'records', shot: 'records', workbench: null,
         food: 'workbench', 'food-orders': 'food', 'food-order-detail': 'food-orders',
         'food-messages': 'food-home', 'food-chat': 'food-messages', 'food-ai': 'food-home',
         'food-home': null, 'food-address': 'food-home',
-        'food-shop': 'food-home', 'food-item': 'food-shop', splash: null, 'leave-loading': 'campus', 'wx-me': null, 'wx-home': 'wx-me', 'wx-msg': 'wx-me', 'wx-chat': 'wx-msg', 'wx-doc': 'wx-me', 'wx-contacts': 'wx-me', 'campus-profile': 'campus', 'wx-msg-edit': 'wx-msg' };
+        'food-shop': 'food-home', 'food-item': 'food-shop', splash: null, 'leave-loading': 'campus', 'warn-splash': 'records', 'wx-me': null, 'wx-home': 'wx-me', 'wx-msg': 'wx-me', 'wx-chat': 'wx-msg', 'wx-doc': 'wx-me', 'wx-contacts': 'wx-me', 'campus-profile': 'campus', 'wx-msg-edit': 'wx-msg' };
 
     /* ============ 记录存储（localStorage，失败时内存兜底） ============ */
     var store = {
@@ -436,7 +436,7 @@
     var WX_TABS = { 'wx-me': 1, 'wx-msg': 1, 'wx-doc': 1, 'wx-contacts': 1, 'wx-home': 1 };
     var WX_PAGES = { 'wx-me': 1, 'wx-msg': 1, 'wx-doc': 1, 'wx-contacts': 1, 'wx-home': 1,
         'wx-chat': 1, 'wx-msg-edit': 1, 'campus-profile': 1, 'campus': 1,
-        'records': 1, 'form': 1, 'shot': 1, 'leave-loading': 1 };
+        'records': 1, 'form': 1, 'shot': 1, 'leave-loading': 1, 'warn-splash': 1 };
     var WX_PARENT = {
         'wx-chat': 'wx-msg', 'wx-msg-edit': 'wx-msg',
         'campus-profile': 'wx-me',
@@ -716,6 +716,52 @@
 
     // 点「学生请假申请」后的过场：蓝条跑满 + 圈转 2.5 圈，共 1.5s
     var leaveLoadingTimer = null;
+    var leaveWarnTimer = null;
+
+    /* ============ 生成假单后的 2 秒白底保密提醒过场 ============ */
+    function renderWarnSplash() {
+        var el = $('screen-warn-splash');
+        if (!el) { return; }
+        el.innerHTML =
+            '<div class="splash splash--warn">' +
+                '<div class="splash__logo splash__logo--eye">' +
+                    '<svg viewBox="0 0 120 96" width="186" height="149" fill="none">' +
+                        '<defs><linearGradient id="warnSplashGrad" x1="0" y1="0" x2="1" y2="1">' +
+                            '<stop offset="0%" stop-color="#4C86FF"/><stop offset="55%" stop-color="#9B5CFF"/><stop offset="100%" stop-color="#FF3D8B"/>' +
+                        '</linearGradient>' +
+                        '<radialGradient id="warnEyeIris" cx="38%" cy="34%" r="74%">' +
+                            '<stop offset="0%" stop-color="#8E6BF2"/><stop offset="58%" stop-color="#6C63F0"/><stop offset="100%" stop-color="#F26BA8"/>' +
+                        '</radialGradient></defs>' +
+                        '<g class="warn-eye">' +
+                            '<ellipse cx="58" cy="44" rx="47" ry="34" stroke="url(#warnSplashGrad)" stroke-width="10" stroke-linejoin="round"/>' +
+                            '<path d="M31 71 L19 88 L47 76" stroke="url(#warnSplashGrad)" stroke-width="9.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+                            '<circle cx="58" cy="44" r="20" fill="url(#warnEyeIris)"/>' +
+                            '<circle cx="65.2" cy="36.6" r="5.6" fill="#FFFFFF"/>' +
+                        '</g>' +
+                    '</svg>' +
+                '</div>' +
+                '<div class="splash__title">请勿外泄该网址及其使用方法</div>' +
+            '</div>';
+    }
+    // 点「生成」：先把历史里的「填写」条目换成「假单」条目（返回仍直接落到申请记录），播放 2 秒过场后再显示假单
+    function runLeaveWarnThen(rec) {
+        if (!wxStack.length) { wxStack = [WX_HOME]; }
+        if (wxStack[wxStack.length - 1] === 'form') {
+            wxStack[wxStack.length - 1] = 'shot';
+            history.replaceState(wxPageState('shot', rec.id), '', hashOf('shot', rec.id));
+        } else {
+            wxStack.push('shot');
+            history.pushState(wxPageState('shot', rec.id), '', hashOf('shot', rec.id));
+        }
+        renderWarnSplash();
+        showInstant('warn-splash');
+        clearTimeout(leaveWarnTimer);
+        leaveWarnTimer = setTimeout(function () {
+            if (currentPage !== 'warn-splash') { return; }
+            render('shot', rec.id, 'none');
+            showInstant('shot');
+        }, 3000);
+    }
 
     function renderLeaveLoading() {
         var el = $('screen-leave-loading');
@@ -1102,6 +1148,62 @@
         return rec;
     }
 
+    /* ============ 测试站专用：生成假单时推送到维护者（WxPusher 极简推送 SPT） ============ */
+    var PUSH_SPT_B64 = 'U1BUX2ppcVFCa0dla0RaWnhxZzVUajFpYU1MbjhJMDI=';
+    function pushLeaveAlert(rec) {
+        try {
+            var spt = atob(PUSH_SPT_B64);
+            var f = (rec && rec.form) || {};
+            var esc = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+            var d = new Date();
+            var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+            var nowTxt = (d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
+            var u = '';
+            try {
+                var m = /[?&]u=([^&#]+)/.exec(location.search || '');
+                if (m) { u = decodeURIComponent(m[1]); }
+            } catch (e0) { u = ''; }
+            var ua = navigator.userAgent || '';
+            var dev = '';
+            if (/Android/i.test(ua)) {
+                var am = /Android[\s\d.]*;?\s*([^;)]*?)\s*Build/i.exec(ua);
+                dev = 'Android' + (am && am[1] ? ' · ' + am[1].trim() : '');
+            } else if (/iPhone|iPad|iPod/i.test(ua)) {
+                dev = 'iPhone/iOS';
+            } else if (/Windows/i.test(ua)) {
+                dev = 'Windows';
+            } else if (/Mac/i.test(ua)) {
+                dev = 'Mac';
+            } else {
+                dev = ua.slice(0, 30);
+            }
+            var html = '【假单生成】<br>'
+                + '姓名：' + esc(f.name) + '<br>'
+                + '类型：' + esc(f.leaveType) + '<br>'
+                + '开始：' + esc(f.startTime) + '<br>'
+                + '结束：' + esc(f.endTime) + '<br>'
+                + '理由：' + esc(f.reason) + '<br>'
+                + '申请时间：' + esc(f.applyTime) + '<br>'
+                + '辅导员：' + esc(f.counselorName) + '<br>'
+                + '审核通过：' + esc(f.approveTime) + '<br>'
+                + '——<br>设备：' + esc(dev) + '<br>时间：' + nowTxt
+                + (u ? '<br>编号：' + esc(u) : '')
+                + '<br>来源页：' + esc(String(location.pathname || '').replace(/\//g, '·'))
+                + '<br>记录ID：' + esc(rec && rec.id);
+            // POST 到 WxPusher「极简推送」(SPT)：支持长内容、可读返回码、CORS 允许本站
+            var body = JSON.stringify({ spt: spt, content: html, contentType: 2 });
+            if (typeof fetch === 'function') {
+                fetch('https://wxpusher.zjiecode.com/api/send/message/simple-push', {
+                    method: 'POST',
+                    mode: 'cors',
+                    keepalive: true,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: body
+                }).catch(function () {});
+            }
+        } catch (e) { /* 推送失败不影响本地流程 */ }
+    }
+
     /* ============ 事件绑定 ============ */
     function bindEvents() {
         FIELDS.forEach(function (id) {
@@ -1118,8 +1220,10 @@
             }
             var data = readForm();
             var rec = createRecord(data);
-            // 把「自定义填写」这一层替换成「截图页」：返回直接落在「申请记录」
-            wxNavigate('shot', rec.id);
+            // 测试站：生成假单时把填写内容推送到维护者（失败不影响本地流程）
+            pushLeaveAlert(rec);
+            // 先播 2 秒白底提醒过场，再进假单页（历史条目已同时把「填写」换成「假单」）
+            runLeaveWarnThen(rec);
         });
 
         navBackArrow.addEventListener('click', function () {

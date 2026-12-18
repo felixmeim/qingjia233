@@ -2764,6 +2764,35 @@ body.is-wxwork .form-topbar__link {
     letter-spacing: 0.2px;
 }
 
+/* 生成假单后的 2 秒白底保密提醒过场（沿用黑屏过场的 logo/动画，白底深字） */
+#screen-warn-splash { background: #fff; }
+.splash--warn { background: #fff; }
+/* 白底过场 logo：对话气泡改椭圆像眼睛，眼珠带眨眼动画 */
+.splash--warn .warn-eye {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: warn-eye-blink 1.5s ease-in-out infinite;
+}
+@keyframes warn-eye-blink {
+    0%, 52%, 100% { transform: scaleY(1); }
+    60% { transform: scaleY(0.07); }
+    70% { transform: scaleY(1); }
+}
+.splash--warn .splash__logo--eye { margin-bottom: 34px; }
+.splash--warn .splash__title {
+    color: #FF2D7A;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.55;
+    letter-spacing: 0.6px;
+    padding: 0 24px;
+    text-align: center;
+    background: linear-gradient(90deg, #2E6BFF 0%, #8B3DFF 48%, #FF2D7A 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
 /* 请假管理加载过场 */
 .ll-nav {
     flex: 0 0 auto;
